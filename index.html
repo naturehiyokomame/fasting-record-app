@@ -624,7 +624,7 @@ window.PV = (function () {
     var q = new URLSearchParams(window.location.search);
     var qn = q.get("name");
     if (qn) {
-      pv = { name: qn.slice(0, 30), line: q.get("line") || "" };
+      pv = { name: qn.trim().slice(0, 30), line: (q.get("line") || "").trim() };
       window.localStorage.setItem(KEY, JSON.stringify(pv));
     } else {
       var saved = window.localStorage.getItem(KEY);
@@ -632,6 +632,8 @@ window.PV = (function () {
     }
   } catch (e) {}
   if (!pv || !pv.name) pv = DEF;
+  pv.name = String(pv.name).trim();
+  if (!pv.name) pv = DEF;
   function apply() {
     var h = document.getElementById("reportH");
     if (h) h.textContent = pv.name + "への報告";
