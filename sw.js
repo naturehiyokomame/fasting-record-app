@@ -1,4 +1,4 @@
-const CACHE = "fasting-record-v6";
+const CACHE = "fasting-record-v7";
 const ASSETS = [
   "./",
   "./index.html",
