@@ -558,7 +558,7 @@
 
       <!-- 報告 -->
       <section class="card" aria-labelledby="reportH">
-        <h2 id="reportH"><span class="pv-name">かめーちゃ</span>への報告</h2>
+        <h2 id="reportH">かめーちゃへの報告</h2>
         <p class="f-note" style="margin:0 0 12px;">入力した内容から報告文が自動でできています。送りたいときは、コピーして<span class="pv-with-line">公式LINEに貼って</span><span class="pv-no-line" hidden><span class="pv-name">かめーちゃ</span>に</span>送ってください。<strong><span class="pv-name">かめーちゃ</span>への報告は必須ではありません。</strong>記録だけでも大丈夫です。</p>
         <p class="report-box" id="reportBox"></p>
         <button type="button" class="btn btn-primary" id="copyDay">この日の報告をコピーする</button>
@@ -633,6 +633,8 @@ window.PV = (function () {
   } catch (e) {}
   if (!pv || !pv.name) pv = DEF;
   function apply() {
+    var h = document.getElementById("reportH");
+    if (h) h.textContent = pv.name + "への報告";
     var names = document.querySelectorAll(".pv-name");
     for (var i = 0; i < names.length; i++) names[i].textContent = pv.name;
     var wl = document.querySelectorAll(".pv-with-line");
