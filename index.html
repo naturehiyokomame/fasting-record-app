@@ -295,7 +295,7 @@
       .saved-msg { font-size: 14px; color: var(--teal-deep); font-weight: 700; min-height: 22px; margin: 10px 0 0; text-align: right; }
       /* グラフ */
       .graph-wrap { width: 100%; }
-      .graph-wrap svg { width: 100%; height: auto; aspect-ratio: 640 / 250; display: block; }
+      .graph-wrap canvas { width: 100%; display: block; }
       .graph-empty { color: var(--muted); text-align: center; padding: 18px 0 8px; margin: 0; }
       /* 報告 */
       .report-box {
@@ -558,7 +558,7 @@
         <h2 id="graphH">体重の変化</h2>
         <div class="graph-wrap" id="graphWrap">
           <p class="graph-empty" id="graphEmpty">体重を入力すると、ここにグラフが表示されます。</p>
-          <svg id="graphSvg" viewBox="0 0 640 250" width="640" height="250" role="img" aria-label="体重の変化グラフ" hidden></svg>
+          <canvas id="graphCanvas" role="img" aria-label="体重の変化グラフ" hidden></canvas>
         </div>
         <p class="f-note" id="graphSummary"></p>
       </section>
@@ -937,52 +937,74 @@ renderStoolTimes();
 renderHerbTime();
 }
 
-/* ---------- グラフ ---------- */
+/* ---------- グラフ（Canvas描画） ---------- */
 function renderGraph() {
 var pts = [];
 for (var i = 1; i <= 10; i++) {
 var w = weightNum(i);
-if (w!== null) pts.push({ day: i, w: w});
+if (w !== null) pts.push({ day: i, w: w });
 }
-var svg = $("graphSvg"), empty = $("graphEmpty"), summary = $("graphSummary");
+var cvs = $("graphCanvas"), empty = $("graphEmpty"), summary = $("graphSummary");
+if (pts.length === 0) {
+cvs.hidden = true; empty.hidden = false; summary.textContent = "";
+return;
+}
+empty.hidden = true; cvs.hidden = false;
 var cs = window.getComputedStyle ? window.getComputedStyle(document.documentElement) : null;
 function cv(n, fb) { var v = cs ? cs.getPropertyValue(n).trim() : ""; return v || fb; }
 var cLine = cv("--line", "#d8e2dd"), cTeal = cv("--teal", "#08918f"), cSurf = cv("--surface", "#ffffff"), cMuted = cv("--muted", "#66796f"), cInk = cv("--ink", "#23302b");
-if (pts.length === 0) {
-svg.hidden = true; empty.hidden = false; summary.textContent = "";
-return;
-}
-empty.hidden = true; svg.hidden = false;
-var W = 640, H = 250, L = 56, R = 24, T = 26, B = 40;
+var wrap = $("graphWrap");
+var cssW = (wrap && wrap.clientWidth) ? wrap.clientWidth : 320;
+var cssH = Math.round(cssW * 250 / 640);
+var dpr = window.devicePixelRatio || 1;
+cvs.width = Math.round(cssW * dpr);
+cvs.height = Math.round(cssH * dpr);
+cvs.style.height = cssH + "px";
+var ctx = cvs.getContext("2d");
+if (!ctx) { summary.textContent = ""; return; }
+ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ctx.clearRect(0, 0, cssW, cssH);
+var W = cssW, H = cssH, k = cssW / 640;
+var L = 56 * k, R = 24 * k, T = 30 * k, B = 42 * k;
 var iw = W - L - R, ih = H - T - B;
 var min = pts[0].w, max = pts[0].w;
-pts.forEach(function (p) { if (p.w < min) min = p.w; if (p.w > max) max = p.w;});
+pts.forEach(function (p) { if (p.w < min) min = p.w; if (p.w > max) max = p.w; });
 min = Math.floor((min - 0.4) * 2) / 2;
 max = Math.ceil((max + 0.4) * 2) / 2;
-if (max - min < 1) { max = min + 1;}
-function x(day) { return L + iw * (day - 1) / 9;}
-function y(w) { return T + ih * (max - w) / (max - min);}
-var s = "";
-// 横グリッド（最小・中間・最大）
+if (max - min < 1) { max = min + 1; }
+function x(day) { return L + iw * (day - 1) / 9; }
+function y(w) { return T + ih * (max - w) / (max - min); }
+var fsS = Math.max(10, Math.round(12 * k)), fsB = Math.max(11, Math.round(13 * k));
+ctx.lineWidth = 1;
+ctx.font = fsS + "px sans-serif";
 [min, (min + max) / 2, max].forEach(function (v) {
-s += '<line x1="' + L + '" y1="' + y(v) + '" x2="' + (W - R) + '" y2="' + y(v) + '" stroke="' + cLine + '" stroke-width="1"/>';
-s += '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="12" fill="' + cMuted + '">' + v.toFixed(1) + '</text>';
+ctx.strokeStyle = cLine;
+ctx.beginPath(); ctx.moveTo(L, y(v)); ctx.lineTo(W - R, y(v)); ctx.stroke();
+ctx.fillStyle = cMuted; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+ctx.fillText(v.toFixed(1), L - 8 * k, y(v));
 });
-// 折れ線
 if (pts.length > 1) {
-var path = pts.map(function (p, idx) { return (idx === 0? "M": "L") + x(p.day).toFixed(1) + " " + y(p.w).toFixed(1);}).join(" ");
-s += '<path d="' + path + '" fill="none" stroke="' + cTeal + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+ctx.strokeStyle = cTeal; ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.lineCap = "round";
+ctx.beginPath();
+pts.forEach(function (p, idx) { if (idx === 0) ctx.moveTo(x(p.day), y(p.w)); else ctx.lineTo(x(p.day), y(p.w)); });
+ctx.stroke();
 }
 pts.forEach(function (p) {
-s += '<circle cx="' + x(p.day) + '" cy="' + y(p.w) + '" r="6" fill="' + cSurf + '" stroke="' + cTeal + '" stroke-width="3"/>';
-s += '<text x="' + x(p.day) + '" y="' + (y(p.w) - 13) + '" text-anchor="middle" font-size="13" font-weight="bold" fill="' + cInk + '">' + p.w.toFixed(1) + '</text>';
-s += '<text x="' + x(p.day) + '" y="' + (H - 14) + '" text-anchor="middle" font-size="12" fill="' + cMuted + '">' + p.day + '日目</text>';
+ctx.beginPath();
+ctx.arc(x(p.day), y(p.w), 6, 0, Math.PI * 2);
+ctx.fillStyle = cSurf; ctx.fill();
+ctx.strokeStyle = cTeal; ctx.lineWidth = 3; ctx.stroke();
+ctx.fillStyle = cInk; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+ctx.font = "bold " + fsB + "px sans-serif";
+ctx.fillText(p.w.toFixed(1), x(p.day), y(p.w) - 13 * k);
+ctx.fillStyle = cMuted;
+ctx.font = fsS + "px sans-serif";
+ctx.fillText(p.day + "日目", x(p.day), H - 14 * k);
 });
-svg.innerHTML = s;
 var first = pts[0], last = pts[pts.length - 1];
-if (pts.length > 1 && last.day!== first.day) {
+if (pts.length > 1 && last.day !== first.day) {
 var d = Math.round((last.w - first.w) * 10) / 10;
-var sign = d < 0? "−": (d > 0? "＋": "±");
+var sign = d < 0 ? "−" : (d > 0 ? "＋" : "±");
 summary.textContent = first.day + "日目 " + first.w.toFixed(1) + "kg → " + last.day + "日目 " + last.w.toFixed(1) + "kg（" + sign + Math.abs(d).toFixed(1) + "kg）";
 } else {
 summary.textContent = first.day + "日目 " + first.w.toFixed(1) + "kg を記録しました。";
@@ -1387,9 +1409,10 @@ if (name === "midori") document.documentElement.removeAttribute("data-theme");
 else document.documentElement.setAttribute("data-theme", name);
 try { window.localStorage.setItem(THEME_KEY, name);} catch (e) {}
 renderThemePicker();
-/* グラフの線の色はCSS変数で描かれているので、テーマに合わせて描き直す */
+/* グラフはテーマ色で描くので、テーマに合わせて描き直す */
 renderGraph();
 }
+if (window.addEventListener) window.addEventListener("resize", function () { renderGraph(); });
 (function initThemePicker() {
 var btns = $("themeGrid").querySelectorAll("button");
 for (var i = 0; i < btns.length; i++) {
