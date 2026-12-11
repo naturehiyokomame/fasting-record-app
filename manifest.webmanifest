@@ -1,0 +1,17 @@
+{
+  "name": "ファスティング記録アプリ",
+  "short_name": "ファスティング記録",
+  "description": "準備食2日＋ファスティング5日＋回復食3日の10日間を記録するアプリ。記録はこの端末の中だけに保存されます。",
+  "lang": "ja",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#edf4f1",
+  "theme_color": "#08918f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
