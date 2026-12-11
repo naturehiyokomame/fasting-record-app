@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#08918f" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="ファスティング記録" />
+    <meta name="description" content="準備食2日＋ファスティング5日＋回復食3日の10日間を記録するアプリ。記録はこの端末の中だけに保存されます。" />
+    <title>ファスティング記録アプリ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <script>
+      (function(){try{var t=window.localStorage.getItem("fasting-theme-v1");var ok=["midori","sora","sakura","mikan","kiiro"];if(t&&ok.indexOf(t)>=0){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();
+    </script>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #edf4f1;
+        --surface: #ffffff;
+        --surface-2: #e2ede8;
+        --ink: #21332d;
+        --muted: #5c7268;
+        --line: #cfdfd7;
+        --teal: #08918f;
+        --teal-deep: #066e6c;
+        --teal-soft: #d7edeb;
+        --yellow: #f0e98e;
+        --prep: #4f7d3a;
+        --prep-soft: #e3efdb;
+        --fast: #08918f;
+        --fast-soft: #d7edeb;
+        --rec: #b96a1d;
+        --rec-soft: #faecd7;
+        --tough: #bc5427;
+        --danger: #b23a2a;
+        --line-green: #06c755;
+        --banner-bg: #08918f;
+        --banner-ink: #fff;
+        --accent-ink: #fff;
+        --shadow: 0 6px 22px rgba(18, 58, 48, 0.09);
+      }
+      /* ---- テーマカラー（お客様が選べる色） ---- */
+      :root[data-theme="sora"] {
+        --bg: #edf3f8; --surface-2: #dde8f0; --line: #c8dbe9;
+        --teal: #2b7bb9; --teal-deep: #1d5c8d; --teal-soft: #d9eaf6;
+        --fast: #2b7bb9; --fast-soft: #d9eaf6; --banner-bg: #2b7bb9;
+      }
+      :root[data-theme="sakura"] {
+        --bg: #fdf1f3; --surface-2: #fbe4ea; --line: #f0ccd7;
+        --teal: #cf6486; --teal-deep: #a34464; --teal-soft: #fbe0e9;
+        --fast: #cf6486; --fast-soft: #fbe0e9; --banner-bg: #cf6486;
+      }
+      :root[data-theme="mikan"] {
+        --bg: #fdf6ec; --surface-2: #fbeed6; --line: #ecd9b8;
+        --teal: #c4741c; --teal-deep: #965a12; --teal-soft: #fbe9cf;
+        --fast: #c4741c; --fast-soft: #fbe9cf; --banner-bg: #c4741c;
+      }
+      :root[data-theme="kiiro"] {
+        --bg: #fffbe0; --surface-2: #fdf3b8; --line: #eed94f;
+        --teal: #ffd200; --teal-deep: #a87b00; --teal-soft: #fdf0a6;
+        --fast: #a87b00; --fast-soft: #fdf0a6; --banner-bg: #ffd200; --banner-ink: #2b2100; --accent-ink: #2b2100;
+      }
+      /* きいろ：明るい黄色の上では、チェック文字なども濃い色にする */
+      :root[data-theme="kiiro"] .day-grid button .d-mark { color: #a87b00; }
+      /* きいろだけ：黄色の上に白で書かれている部分も濃い色にする */
+      :root[data-theme="kiiro"] .day-grid button.selected .d-per { color: rgba(43, 33, 0, 0.85); }
+      :root[data-theme="kiiro"] .day-grid button.selected .d-mark { color: #2b2100; }
+      :root[data-theme="kiiro"] .seg-btns button.active.c-normal,
+      :root[data-theme="kiiro"] .seg-btns button.active.c-tough { color: #fff; }
+      @media (prefers-color-scheme: light) {
+        :root[data-theme="kiiro"] .banner .segments span { background: rgba(43, 33, 0, 0.22); }
+        :root[data-theme="kiiro"] .banner .segments span.done { background: #2b2100; }
+        :root[data-theme="kiiro"] .banner .segments span.now { background: #fff; box-shadow: inset 0 0 0 2px #2b2100; }
+      }
+      @media (prefers-color-scheme: dark) {
+        :root[data-theme="kiiro"] .banner .segments span { background: rgba(43, 33, 0, 0.22); }
+        :root[data-theme="kiiro"] .banner .segments span.done { background: #2b2100; }
+        :root[data-theme="kiiro"] .banner .segments span.now { background: #fff; box-shadow: inset 0 0 0 2px #2b2100; }
+      }
+      @media (prefers-color-scheme: dark) {
+        :root[data-theme="sora"] {
+          --bg: #0f1720; --surface: #1a2632; --surface-2: #243646; --line: #2e4356;
+          --teal: #5da9dd; --teal-deep: #a8d2f0; --teal-soft: #18344a;
+          --fast: #5da9dd; --fast-soft: #18344a; --banner-bg: #1d4e73;
+        }
+        :root[data-theme="sakura"] {
+          --bg: #201318; --surface: #2b1d24; --surface-2: #3a2831; --line: #4d323e;
+          --teal: #e68ea9; --teal-deep: #f2b8c9; --teal-soft: #40222e;
+          --fast: #e68ea9; --fast-soft: #40222e; --banner-bg: #7a364e;
+        }
+        :root[data-theme="mikan"] {
+          --bg: #1f1810; --surface: #2b2116; --surface-2: #3a2e1e; --line: #4d3d24;
+          --teal: #e09a4a; --teal-deep: #f0c48a; --teal-soft: #3d2c15;
+          --fast: #e09a4a; --fast-soft: #3d2c15; --banner-bg: #7d4f16;
+        }
+        :root[data-theme="kiiro"] {
+          --bg: #1d1a0c; --surface: #2a2513; --surface-2: #3a3319; --line: #54491f;
+          --teal: #ffd21f; --teal-deep: #f5d97a; --teal-soft: #3d3410;
+          --fast: #ffd21f; --fast-soft: #3d3410; --banner-bg: #ffd200; --banner-ink: #2b2100; --accent-ink: #2b2100;
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1a16;
+          --surface: #1a2621;
+          --surface-2: #24352e;
+          --ink: #e9f2ee;
+          --muted: #a6bcb1;
+          --line: #31463d;
+          --teal: #35b3b0;
+          --teal-deep: #8fd8d5;
+          --teal-soft: #173d3b;
+          --yellow: #7d7734;
+          --prep: #9cc184;
+          --prep-soft: #26371f;
+          --fast: #35b3b0;
+          --fast-soft: #173d3b;
+          --rec: #e0a05c;
+          --rec-soft: #3d2e18;
+          --tough: #e08a63;
+          --danger: #e08a7a;
+          --banner-bg: #14524f;
+          --shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+        font-size: 17px;
+        line-height: 1.65;
+      }
+      .wrap { max-width: 700px; margin: 0 auto; padding: 22px 16px 56px; }
+      h1 {
+        font-size: 30px; font-weight: 900; margin: 0 0 6px; line-height: 1.3;
+        color: var(--teal-deep);
+      }
+      h1 .u { background: linear-gradient(transparent 64%, var(--yellow) 64%); padding: 0 2px; }
+      .lead { margin: 0 0 20px; color: var(--muted); font-size: 16px; }
+      h2 {
+        font-size: 20px; font-weight: 900; margin: 0 0 14px; color: var(--teal-deep);
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        padding: 20px;
+        margin-bottom: 18px;
+      }
+      /* ---- 今日バナー ---- */
+      .banner {
+        background: var(--banner-bg);
+        color: var(--banner-ink);
+        border-radius: 20px;
+        padding: 22px 20px 18px;
+        margin-bottom: 18px;
+        box-shadow: var(--shadow);
+      }
+      .banner .b-kicker { font-size: 15px; font-weight: 700; opacity: 0.92; margin: 0 0 2px; }
+      .banner .b-main { font-size: 30px; font-weight: 900; line-height: 1.3; margin: 0 0 4px; }
+      .banner .b-sub { font-size: 16px; margin: 0 0 14px; opacity: 0.95; }
+      .segments { display: flex; gap: 4px; margin-bottom: 8px; }
+      .segments span { flex: 1; height: 9px; border-radius: 99px; background: rgba(255,255,255,0.32); }
+      .segments span.done { background: #fff; }
+      .segments span.now { background: var(--yellow); }
+      .seg-labels { display: flex; font-size: 12.5px; font-weight: 700; opacity: 0.95; }
+      .seg-labels span:nth-child(1) { flex: 2; }
+      .seg-labels span:nth-child(2) { flex: 5; text-align: center; }
+      .seg-labels span:nth-child(3) { flex: 3; text-align: right; }
+      /* ---- フォーム部品 ---- */
+      label.f-label, .f-label {
+        display: block; font-weight: 900; font-size: 18px; margin: 0 0 8px;
+      }
+      .f-note { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
+      input[type="date"], input[type="text"], input[type="number"], textarea {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        font: inherit; font-size: 19px;
+        color: var(--ink);
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        padding: 12px 14px;
+        min-height: 54px;
+      }
+      textarea { min-height: 88px; resize: vertical; font-size: 17px; }
+      input:focus, textarea:focus, button:focus-visible, a:focus-visible {
+        outline: 3px solid var(--teal); outline-offset: 2px;
+      }
+      /* はじめの設定は縦並び：日付入力は端末によって欄より広く描画されることがあり、
+         横並びだとお名前の欄と重なってしまうため、1列に積んで重なりを防ぐ */
+      .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+      .grid-2 > div { min-width: 0; }
+      .field { margin-bottom: 22px; }
+      .field:last-child { margin-bottom: 4px; }
+      /* セグメント選択ボタン */
+      .seg-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+      .seg-btns button {
+        flex: 1 1 30%;
+        min-height: 54px;
+        font: inherit; font-size: 17px; font-weight: 700;
+        color: var(--ink);
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        padding: 10px 6px;
+        cursor: pointer;
+      }
+      .seg-btns button.active {
+        background: var(--teal); border-color: var(--teal); color: var(--accent-ink);
+      }
+      .seg-btns button.active.c-normal { background: #66796f; border-color: #66796f; }
+      .seg-btns button.active.c-tough { background: var(--tough); border-color: var(--tough); }
+      /* 体重 */
+      .weight-row { display: flex; align-items: stretch; gap: 10px; }
+      .weight-row input { flex: 1; font-size: 24px; font-weight: 700; text-align: center; }
+      .weight-unit { display: flex; align-items: center; font-weight: 900; font-size: 18px; }
+      .diff-badge {
+        display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 99px;
+        background: var(--teal-soft); color: var(--teal-deep); font-weight: 900; font-size: 15px;
+      }
+      /* 便カウンター */
+      .counter { display: flex; align-items: center; gap: 14px; }
+      .counter button {
+        width: 58px; height: 58px; flex: 0 0 58px;
+        border-radius: 50%;
+        border: 2px solid var(--teal);
+        background: var(--teal-soft);
+        color: var(--teal-deep);
+        font-size: 30px; font-weight: 900; line-height: 1;
+        cursor: pointer; font-family: inherit;
+      }
+      .counter button:disabled { opacity: 0.35; cursor: default; }
+      .counter .count { flex: 1; text-align: center; font-size: 28px; font-weight: 900; }
+      .counter .count small { font-size: 16px; font-weight: 700; color: var(--muted); }
+      .stool-times { font-size: 16px; font-weight: 700; color: var(--teal-deep); text-align: center; margin: 10px 0 0; }
+      .time-note { font-size: 16px; font-weight: 700; color: var(--teal-deep); margin: 8px 0 0; }
+      /* 日えらび */
+      .day-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+      .day-grid button {
+        font: inherit; cursor: pointer;
+        border: 2px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 14px; padding: 9px 2px 7px; min-height: 64px;
+        display: flex; flex-direction: column; align-items: center; gap: 1px;
+      }
+      .day-grid button .d-num { font-size: 19px; font-weight: 900; line-height: 1.2; }
+      .day-grid button .d-per { font-size: 11.5px; font-weight: 700; color: var(--muted); line-height: 1.2; }
+      .day-grid button .d-mark { font-size: 11px; font-weight: 900; color: var(--teal); line-height: 1.2; min-height: 14px; }
+      .day-grid button.selected { background: var(--teal); border-color: var(--teal); color: var(--accent-ink); }
+      .day-grid button.selected .d-per { color: rgba(255,255,255,0.85); }
+      .day-grid button.selected .d-mark { color: var(--yellow); }
+      .day-grid button.is-today { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+      .day-nav { display: flex; gap: 10px; margin-top: 14px; }
+      .day-nav button {
+        flex: 1; min-height: 50px; font: inherit; font-size: 16px; font-weight: 700;
+        border-radius: 14px; border: 2px solid var(--line); background: var(--surface-2);
+        color: var(--ink); cursor: pointer; padding: 10px;
+      }
+      .day-nav button:disabled { opacity: 0.4; cursor: default; }
+      /* 期間ピル */
+      .pill {
+        display: inline-block; padding: 3px 14px; border-radius: 99px;
+        font-size: 14.5px; font-weight: 900;
+      }
+      .pill.prep { background: var(--prep-soft); color: var(--prep); }
+      .pill.fast { background: var(--fast-soft); color: var(--fast); }
+      .pill.rec { background: var(--rec-soft); color: var(--rec); }
+      .day-title { font-size: 22px; font-weight: 900; margin: 0; }
+      .day-date { color: var(--muted); font-size: 15px; margin: 2px 0 18px; }
+      .saved-msg { font-size: 14px; color: var(--teal-deep); font-weight: 700; min-height: 22px; margin: 10px 0 0; text-align: right; }
+      /* グラフ */
+      .graph-wrap { width: 100%; }
+      .graph-wrap svg { width: 100%; height: auto; display: block; }
+      .graph-empty { color: var(--muted); text-align: center; padding: 18px 0 8px; margin: 0; }
+      /* 報告 */
+      .report-box {
+        background: var(--surface-2);
+        border-radius: 14px;
+        padding: 16px;
+        font-size: 16px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        margin: 0 0 14px;
+        min-height: 120px;
+      }
+      .btn {
+        display: block; width: 100%;
+        min-height: 56px;
+        font: inherit; font-size: 18px; font-weight: 900;
+        border-radius: 16px; border: none; cursor: pointer;
+        padding: 14px 16px; text-align: center; text-decoration: none;
+      }
+      .btn-primary { background: var(--teal); color: var(--accent-ink); }
+      .btn-line { background: var(--line-green); color: #fff; margin-top: 10px; }
+      .btn-ghost {
+        background: var(--surface); color: var(--ink);
+        border: 2px solid var(--line); font-size: 16px; margin-top: 10px;
+      }
+      .copy-msg { text-align: center; font-weight: 900; color: var(--teal-deep); min-height: 26px; margin: 8px 0 0; font-size: 16px; }
+      /* 一覧 */
+      .day-list { display: flex; flex-direction: column; gap: 8px; }
+      .day-list button {
+        font: inherit; text-align: left; cursor: pointer;
+        background: var(--surface); color: var(--ink);
+        border: 2px solid var(--line); border-radius: 14px;
+        padding: 12px 14px; min-height: 52px; width: 100%;
+      }
+      .day-list button .r1 { font-weight: 900; font-size: 16.5px; }
+      .day-list button .r2 { display: block; color: var(--muted); font-size: 14.5px; margin-top: 2px; }
+      .day-list button.selected { border-color: var(--teal); background: var(--teal-soft); }
+      /* その他 */
+      .care-note {
+        background: var(--rec-soft); border-radius: 14px; padding: 14px 16px;
+        font-size: 15.5px; margin: 0;
+      }
+      .care-note strong { color: var(--rec); }
+      .danger-zone { text-align: center; }
+      .btn-danger {
+        background: none; border: none; color: var(--danger);
+        font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+        padding: 12px 20px; min-height: 48px; text-decoration: underline;
+      }
+      .small-note { font-size: 13.5px; color: var(--muted); text-align: center; margin: 6px 0 0; }
+      /* NG食材リスト */
+      .ng-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+      .ng-list li {
+        background: var(--rec-soft); border-radius: 14px; padding: 12px 16px;
+        font-size: 16px; line-height: 1.6;
+      }
+      .ng-list li strong { display: block; font-weight: 900; font-size: 17px; margin-bottom: 2px; }
+      /* 回復食ルール */
+      .rec-list { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: rec; }
+      .rec-list li {
+        background: var(--rec-soft); border-radius: 14px; padding: 12px 16px 12px 52px;
+        font-size: 16px; line-height: 1.6; position: relative; font-weight: 700;
+      }
+      .rec-list li::before {
+        counter-increment: rec; content: counter(rec);
+        position: absolute; left: 14px; top: 12px;
+        width: 28px; height: 28px; border-radius: 50%;
+        background: var(--rec); color: #fff; font-weight: 900; font-size: 16px;
+        display: flex; align-items: center; justify-content: center; line-height: 1;
+      }
+      .rec-note { font-size: 15.5px; line-height: 1.7; margin: 0 0 12px; }
+      .rec-note:last-child { margin-bottom: 0; }
+      .rec-note strong { color: var(--rec); }
+      .rec-highlight {
+        background: var(--rec-soft); border: 2px solid var(--rec); border-radius: 16px;
+        padding: 16px; margin: 0 0 20px;
+      }
+      .rec-highlight h3 { margin: 0 0 10px; font-size: 18px; font-weight: 900; color: var(--rec); }
+      .rec-highlight .rec-list li { background: var(--surface); }
+      .rec-highlight .rec-note { font-size: 15px; }
+      /* 回（コース）管理 */
+      .round-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+      .round-item {
+        border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px;
+        background: var(--surface);
+      }
+      .round-item.viewing { border-color: var(--teal); background: var(--teal-soft); }
+      .round-item .rt { font-weight: 900; font-size: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .round-item .rm { color: var(--muted); font-size: 14.5px; margin-top: 2px; }
+      .round-badge {
+        display: inline-block; padding: 2px 10px; border-radius: 99px;
+        background: var(--teal); color: var(--accent-ink); font-size: 12.5px; font-weight: 900;
+      }
+      .round-badge.latest { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+      .round-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+      .round-actions button {
+        flex: 1 1 40%; min-height: 46px; font: inherit; font-size: 15px; font-weight: 700;
+        border-radius: 12px; border: 2px solid var(--line); background: var(--surface);
+        color: var(--ink); cursor: pointer; padding: 8px;
+      }
+      .round-actions button.view-btn { border-color: var(--teal); color: var(--teal-deep); }
+      .round-actions button.del-btn { color: var(--danger); }
+      .round-actions button:disabled { opacity: 0.45; cursor: default; }
+      .viewing-note {
+        background: var(--fast-soft); border-radius: 14px; padding: 12px 16px;
+        font-size: 15.5px; font-weight: 700; margin: 0 0 14px;
+      }
+      /* テーマカラー選択：5色を一行に収めるコンパクト表示 */
+      .theme-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+      .theme-grid button {
+        font: inherit; cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; gap: 4px;
+        background: var(--surface); color: var(--ink);
+        border: 2px solid var(--line); border-radius: 12px;
+        padding: 8px 2px 6px; min-height: 62px;
+        font-size: 12.5px; font-weight: 900; line-height: 1.2;
+        white-space: nowrap;
+      }
+      .theme-grid button .sw {
+        width: 26px; height: 26px; border-radius: 50%;
+        border: 2px solid rgba(0,0,0,0.08);
+        flex: 0 0 auto;
+      }
+      .theme-grid button.selected { border-color: var(--teal); background: var(--teal-soft); color: var(--teal-deep); }
+      .theme-grid button .check { font-size: 10.5px; font-weight: 900; color: var(--teal-deep); min-height: 13px; line-height: 1.2; }
+      @media (max-width: 520px) {
+        .theme-grid { gap: 4px; }
+        .theme-grid button { font-size: 11.5px; padding: 7px 1px 5px; min-height: 58px; border-radius: 10px; }
+        .theme-grid button .sw { width: 22px; height: 22px; }
+        .theme-grid button .check { font-size: 10px; min-height: 12px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1><span class="u">ファスティング記録</span></h1>
+        <p class="lead">腸もみファスティング 10日間の記録です。1日分ずつ、わかる範囲で大丈夫です。入力すると下に「かめーちゃへの報告文」が自動でできます。かめーちゃへの報告は必須ではありませんので、ご自身の記録としてだけでもお使いいただけます。</p>
+      </header>
+
+      <!-- 今日バナー -->
+      <section class="banner" id="banner" aria-live="polite">
+        <p class="b-kicker" id="bannerDate">開始日を設定してください</p>
+        <p class="b-main" id="bannerMain">10日間のファスティング</p>
+        <p class="b-sub" id="bannerSub">準備食2日 → ファスティング5日 → 回復食3日</p>
+        <div class="segments" id="segments" aria-hidden="true"></div>
+        <div class="seg-labels" aria-hidden="true"><span>準備食</span><span>ファスティング</span><span>回復食</span></div>
+      </section>
+
+      <!-- はじめの設定 -->
+      <section class="card" aria-labelledby="setupH">
+        <h2 id="setupH">はじめの設定 <span class="pill fast" id="roundPill">1回目</span></h2>
+        <p class="viewing-note" id="viewingNote" hidden>過去の回を見ています。内容はその回の記録です。</p>
+        <div class="grid-2">
+          <div>
+            <label class="f-label" for="startDate">ファスティング開始日（準備食1日目）</label>
+            <input type="date" id="startDate" />
+          </div>
+          <div>
+            <label class="f-label" for="userName">お名前（報告文に入ります）</label>
+            <input type="text" id="userName" placeholder="例）山田 花子" autocomplete="name" />
+          </div>
+        </div>
+        <p class="f-note">開始日を入れると、「今日が何日目か」が自動で表示されます。</p>
+      </section>
+
+      <!-- テーマカラー -->
+      <section class="card" aria-labelledby="themeH">
+        <h2 id="themeH">テーマカラー</h2>
+        <p class="f-note" style="margin:0 0 14px;">画面の色は、お好みで選べます。タップするとすぐに色が変わり、選んだ色はこのスマホに保存されます。</p>
+        <div class="theme-grid" id="themeGrid" role="group" aria-label="テーマカラーを選ぶ">
+          <button type="button" data-theme-value="midori"><span class="sw" style="background:#08918f"></span>みどり<span class="check"></span></button>
+          <button type="button" data-theme-value="sora"><span class="sw" style="background:#2b7bb9"></span>そらいろ<span class="check"></span></button>
+          <button type="button" data-theme-value="sakura"><span class="sw" style="background:#e58aa5"></span>さくら<span class="check"></span></button>
+          <button type="button" data-theme-value="mikan"><span class="sw" style="background:#e08a1e"></span>オレンジ<span class="check"></span></button>
+          <button type="button" data-theme-value="kiiro"><span class="sw" style="background:#ffd200"></span>きいろ<span class="check"></span></button>
+        </div>
+      </section>
+
+      <!-- 日えらび -->
+      <section class="card" aria-labelledby="pickH">
+        <h2 id="pickH">記録する日を選ぶ</h2>
+        <div class="day-grid" id="dayGrid"></div>
+        <div class="day-nav">
+          <button type="button" id="prevDay">← 前の日</button>
+          <button type="button" id="nextDay">次の日 →</button>
+        </div>
+      </section>
+
+      <!-- 1日の記録 -->
+      <section class="card" aria-labelledby="formH">
+        <h2 id="formH"><span class="pill fast" id="dayPill">ファスティング</span></h2>
+        <p class="day-title" id="dayTitle">1日目</p>
+        <p class="day-date" id="dayDate">開始日を設定すると日付が入ります</p>
+
+        <div class="rec-highlight" id="recHighlight" hidden>
+          <h3>回復食の基本ルール</h3>
+          <ol class="rec-list">
+            <li>少量・回数を分けて摂る（一気に食べない）</li>
+            <li>味付けは薄めに、油・糖質・動物性食品は避ける</li>
+            <li>消化にやさしい食材を選ぶ（発酵食品・野菜・雑穀など）</li>
+            <li>よく噛んでゆっくり食べる</li>
+          </ol>
+          <p class="rec-note"><strong>一度にたくさん食べない。</strong>急に胃にたくさんの食べ物が入ると、消化不良を起こしたり体調を崩したりする原因に。体の声を聞きながら、少しずつ食べ進めていきましょう。</p>
+          <p class="rec-note"><strong>ファスティングは終わったあとも肝心！</strong>ファスティングが終わっても、体はまだ敏感で吸収力が高まっている状態。このタイミングで何を食べるかによって、結果の出方も体調も大きく左右されます。</p>
+        </div>
+
+        <div class="field">
+          <label class="f-label" for="weight">朝の体重</label>
+          <div class="weight-row">
+            <input type="number" id="weight" inputmode="decimal" step="0.1" min="30" max="250" placeholder="例）55.0" />
+            <span class="weight-unit">kg</span>
+          </div>
+          <span class="diff-badge" id="weightDiff" hidden></span>
+        </div>
+
+        <div class="field">
+          <span class="f-label" id="stoolLabel">便の回数</span>
+          <div class="counter" role="group" aria-labelledby="stoolLabel">
+            <button type="button" id="stoolMinus" aria-label="便の回数を1減らす">−</button>
+            <div class="count"><span id="stoolCount">0</span> <small>回</small></div>
+            <button type="button" id="stoolPlus" aria-label="便の回数を1増やす">＋</button>
+          </div>
+          <p class="stool-times" id="stoolTimes" hidden></p>
+          <p class="f-note">後から出たときは、＋ボタンでその場で足せます。＋を押すと、その時刻も一緒に記録されます。</p>
+        </div>
+
+        <div class="field">
+          <span class="f-label">体調</span>
+          <div class="seg-btns" data-field="condition">
+            <button type="button" data-value="良い">良い</button>
+            <button type="button" data-value="変わらない" data-class="c-normal">変わらない</button>
+            <button type="button" data-value="つらい" data-class="c-tough">つらい</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="f-label">ハーブ</span>
+          <div class="seg-btns" data-field="herb" id="herbSegs">
+            <button type="button" data-value="飲んだ">飲んだ</button>
+            <button type="button" data-value="飲んでない" data-class="c-normal">飲んでない</button>
+          </div>
+          <p class="time-note" id="herbTime" hidden></p>
+          <p class="f-note" id="herbNote" style="display:none;">ハーブはファスティング期間の3〜5日目に飲みます。この日はハーブはありません。</p>
+        </div>
+
+        <div class="field">
+          <label class="f-label" for="memo">メモ（気づいたこと・食べたものなど）</label>
+          <textarea id="memo" placeholder="例）午後から少し頭が重かった。水はこまめに飲めた。"></textarea>
+        </div>
+
+        <p class="saved-msg" id="savedMsg" aria-live="polite"></p>
+      </section>
+
+      <!-- 体重グラフ -->
+      <section class="card" aria-labelledby="graphH">
+        <h2 id="graphH">体重の変化</h2>
+        <div class="graph-wrap" id="graphWrap">
+          <p class="graph-empty" id="graphEmpty">体重を入力すると、ここにグラフが表示されます。</p>
+          <svg id="graphSvg" viewBox="0 0 640 250" role="img" aria-label="体重の変化グラフ" hidden></svg>
+        </div>
+        <p class="f-note" id="graphSummary"></p>
+      </section>
+
+      <!-- 報告 -->
+      <section class="card" aria-labelledby="reportH">
+        <h2 id="reportH">かめーちゃへの報告</h2>
+        <p class="f-note" style="margin:0 0 12px;">入力した内容から報告文が自動でできています。送りたいときは、コピーして公式LINEに貼って送ってください。<strong>かめーちゃへの報告は必須ではありません。</strong>記録だけでも大丈夫です。</p>
+        <p class="report-box" id="reportBox"></p>
+        <button type="button" class="btn btn-primary" id="copyDay">この日の報告をコピーする</button>
+        <a class="btn btn-line" href="https://lin.ee/YG3E5e5" target="_blank" rel="noopener">公式LINEを開く</a>
+        <button type="button" class="btn btn-ghost" id="copyAll">10日分のまとめをコピーする</button>
+        <p class="copy-msg" id="copyMsg" aria-live="polite"></p>
+      </section>
+
+      <!-- 10日分の一覧 -->
+      <section class="card" aria-labelledby="listH">
+        <h2 id="listH">10日分の一覧</h2>
+        <div class="day-list" id="dayList"></div>
+      </section>
+
+      <!-- 回（コース）の管理 -->
+      <section class="card" aria-labelledby="roundsH">
+        <h2 id="roundsH">これまでの回</h2>
+        <p class="f-note" style="margin:0 0 14px;">終わった回はここに残ります。タップすると、その回の記録（期間・体重の変化・10日分のまとめ）を見返せます。まとめは上の「かめーちゃへの報告」からコピーできます。</p>
+        <div class="round-list" id="roundsList"></div>
+        <button type="button" class="btn btn-primary" id="startNewBtn">この回を保存して、新しいファスティングを始める</button>
+        <p class="copy-msg" id="roundMsg" aria-live="polite"></p>
+        <button type="button" class="btn btn-ghost" id="backLatestBtn" hidden>最新の回に戻る</button>
+      </section>
+
+      <!-- 避けたいNG食材 -->
+      <section class="card" aria-labelledby="ngH">
+        <h2 id="ngH">避けたいNG食材</h2>
+        <ul class="ng-list">
+          <li><strong>脂質・動物性食品</strong>揚げ物、肉の脂身、脂の多い魚、バターやチーズなどの乳製品</li>
+          <li><strong>糖質・刺激物</strong>白砂糖を使ったお菓子や甘い飲料、香辛料、辛いもの</li>
+          <li><strong>嗜好品・その他</strong>アルコール、カフェイン、加工食品や塩分の多いもの</li>
+        </ul>
+      </section>
+
+      <!-- 回復食の基本ルール -->
+      <section class="card" aria-labelledby="recH">
+        <h2 id="recH">回復食の基本ルール</h2>
+        <ol class="rec-list">
+          <li>少量・回数を分けて摂る（一気に食べない）</li>
+          <li>味付けは薄めに、油・糖質・動物性食品は避ける</li>
+          <li>消化にやさしい食材を選ぶ（発酵食品・野菜・雑穀など）</li>
+          <li>よく噛んでゆっくり食べる</li>
+        </ol>
+        <p class="rec-note"><strong>一度にたくさん食べない。</strong>急に胃にたくさんの食べ物が入ると、消化不良を起こしたり体調を崩したりする原因に。体の声を聞きながら、少しずつ食べ進めていきましょう。</p>
+        <p class="rec-note"><strong>ファスティングは終わったあとも肝心！</strong>ファスティングが終わっても、体はまだ敏感で吸収力が高まっている状態。このタイミングで何を食べるかによって、結果の出方も体調も大きく左右されます。</p>
+      </section>
+
+      <section class="card">
+        <p class="care-note"><strong>体調がつらいときは、無理をしないでください。</strong><br />強い不調を感じたら、公式LINEでかめーちゃへご相談ください。</p>
+      </section>
+
+      <div class="danger-zone">
+        <button type="button" class="btn-danger" id="resetBtn">この回の記録を消す</button>
+        <p class="small-note">記録はこのスマホの中だけに保存されます。ブラウザのデータを消すと記録も消えますのでご注意ください。</p>
+      </div>
+    </div>
+<script>
+(function () {
+"use strict";
+var STORE_KEY = "fasting-record-v1";
+var WEEK = ["日", "月", "火", "水", "木", "金", "土"];
+
+function emptyDay() {
+return { weight: "", stool: 0, stoolTimes: [], condition: "", herb: "", herbTime: "", memo: ""};
+}
+function emptyRound(name) {
+var days = {};
+for (var i = 1; i <= 10; i++) days[i] = emptyDay();
+return { startDate: "", name: name || "", days: days};
+}
+function sanitizeRound(src) {
+var r = emptyRound();
+if (!src || typeof src!== "object") return r;
+r.startDate = src.startDate || "";
+r.name = src.name || "";
+if (src.days) {
+for (var i = 1; i <= 10; i++) {
+if (src.days[i]) {
+var d = emptyDay(), s = src.days[i];
+for (var k in d) if (s[k]!== undefined) d[k] = s[k];
+if (!Array.isArray(d.stoolTimes)) d.stoolTimes = [];
+if (typeof d.herbTime!== "string") d.herbTime = "";
+r.days[i] = d;
+}
+}
+}
+return r;
+}
+function defaultState() {
+return { rounds: [emptyRound()], current: 0};
+}
+
+var state = defaultState();
+try {
+var raw = window.localStorage.getItem(STORE_KEY);
+if (raw) {
+var parsed = JSON.parse(raw);
+if (parsed && Array.isArray(parsed.rounds) && parsed.rounds.length) {
+/* 回対応の保存形式 */
+state.rounds = parsed.rounds.map(sanitizeRound);
+state.current = (typeof parsed.current === "number" && parsed.current >= 0 && parsed.current < state.rounds.length)? parsed.current: state.rounds.length - 1;
+} else if (parsed && parsed.days) {
+/* 旧形式（1回分のみ）→ 1回目として引き継ぐ */
+state.rounds = [sanitizeRound(parsed)];
+state.current = 0;
+}
+}
+} catch (e) { /* 保存が使えない環境では画面上だけ保持 */}
+
+function curRound() { return state.rounds[state.current];}
+function roundNo() { return state.current + 1;}
+
+var selectedDay = 1;
+
+function save(showMsg) {
+try { window.localStorage.setItem(STORE_KEY, JSON.stringify(state));} catch (e) {}
+if (showMsg) {
+var now = new Date();
+var hh = ("0" + now.getHours()).slice(-2), mm = ("0" + now.getMinutes()).slice(-2);
+document.getElementById("savedMsg").textContent = "✓ 保存しました（" + hh + ":" + mm + "）";
+}
+}
+
+function periodOf(day) {
+if (day <= 2) return { key: "prep", name: "準備食", n: day};
+if (day <= 7) return { key: "fast", name: "ファスティング", n: day - 2};
+return { key: "rec", name: "回復食", n: day - 7};
+}
+function isHerbDay(day) {
+/* ハーブはファスティング期間の3〜5日目（全体では5〜7日目）だけ */
+var p = periodOf(day);
+return p.key === "fast" && p.n >= 3 && p.n <= 5;
+}
+function parseDate(s) {
+if (!s) return null;
+var p = s.split("-");
+if (p.length!== 3) return null;
+return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+function dateOfDay(day) {
+var start = parseDate(curRound().startDate);
+if (!start) return null;
+var d = new Date(start.getTime());
+d.setDate(d.getDate() + (day - 1));
+return d;
+}
+function fmtDate(d) {
+if (!d) return "";
+return (d.getMonth() + 1) + "月" + d.getDate() + "日（" + WEEK[d.getDay()] + "）";
+}
+function todayIndex() {
+var start = parseDate(curRound().startDate);
+if (!start) return null;
+var now = new Date();
+var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+var diff = Math.round((today - start) / 86400000) + 1;
+return diff;
+}
+function nowTimeStr() {
+var n = new Date();
+return n.getHours() + ":" + ("0" + n.getMinutes()).slice(-2);
+}
+function herbText(r) {
+if (r.herb === "飲んだ" && r.herbTime) return "飲んだ（" + r.herbTime + "）";
+return r.herb;
+}
+function dayRec(day) { return curRound().days[day];}
+function hasRecord(day) {
+var r = dayRec(day);
+return r.weight!== "" || r.stool > 0 || r.condition || r.herb || r.memo.trim()!== "";
+}
+function weightNum(day) {
+var w = parseFloat(dayRec(day).weight);
+return isNaN(w)? null: w;
+}
+function diffText(day) {
+var w = weightNum(day), w1 = weightNum(1);
+if (w === null || w1 === null || day === 1) return "";
+var diff = Math.round((w - w1) * 10) / 10;
+if (diff === 0) return "初日と同じ";
+var sign = diff < 0? "−": "＋";
+return "初日から " + sign + Math.abs(diff).toFixed(1) + "kg";
+}
+
+var $ = function (id) { return document.getElementById(id);};
+
+/* ---------- バナー ---------- */
+function renderBanner() {
+var ti = todayIndex();
+var segs = "";
+for (var i = 1; i <= 10; i++) {
+var cls = "";
+if (ti!== null) {
+if (i < ti) cls = "done";
+else if (i === ti) cls = "now";
+}
+segs += '<span class="' + cls + '"></span>';
+}
+$("segments").innerHTML = segs;
+
+if (!curRound().startDate) {
+$("bannerDate").textContent = roundNo() + "回目 ・ 開始日を設定してください";
+$("bannerMain").textContent = "10日間のファスティング";
+$("bannerSub").textContent = "準備食2日 → ファスティング5日 → 回復食3日";
+return;
+}
+var today = new Date();
+$("bannerDate").textContent = "今日は " + fmtDate(today) + " ・ " + roundNo() + "回目";
+if (ti < 1) {
+var start = parseDate(curRound().startDate);
+$("bannerMain").textContent = "開始まであと " + (1 - ti) + " 日";
+$("bannerSub").textContent = fmtDate(start) + " から準備食が始まります";
+} else if (ti > 10) {
+$("bannerMain").textContent = "10日間おつかれさまでした";
+$("bannerSub").textContent = "記録は下の一覧からいつでも見返せます";
+} else {
+var p = periodOf(ti);
+$("bannerMain").textContent = "今日は " + ti + "日目";
+var msgs = {
+prep: "準備食の日です。お食事を軽めに整えていきましょう。",
+fast: "ファスティング中です。水分と出汁スープをこまめに摂りましょう。",
+rec: "回復食の日です。ゆっくり、よく噛んで食べましょう。"
+};
+$("bannerSub").textContent = p.name + p.n + "日目 — " + msgs[p.key];
+}
+}
+
+/* ---------- 日えらび ---------- */
+function renderDayGrid() {
+var ti = todayIndex();
+var html = "";
+for (var i = 1; i <= 10; i++) {
+var p = periodOf(i);
+html += '<button type="button" data-day="' + i + '"' +
+(i === selectedDay? ' class="selected"': (i === ti? ' class="is-today"': '')) +
+' aria-label="' + i + '日目 ' + p.name + p.n + '日目">' +
+'<span class="d-num">' + i + '</span>' +
+'<span class="d-per">' + p.name + '</span>' +
+'<span class="d-mark">' + (hasRecord(i)? "✓記録あり": (i === ti? "今日": "")) + '</span>' +
+'</button>';
+}
+$("dayGrid").innerHTML = html;
+var btns = $("dayGrid").querySelectorAll("button");
+for (var j = 0; j < btns.length; j++) {
+btns[j].addEventListener("click", function () {
+selectDay(Number(this.getAttribute("data-day")));
+});
+}
+$("prevDay").disabled = selectedDay <= 1;
+$("nextDay").disabled = selectedDay >= 10;
+}
+
+/* ---------- フォーム ---------- */
+function renderStoolTimes() {
+var r = dayRec(selectedDay);
+var el = $("stoolTimes");
+if (r.stoolTimes && r.stoolTimes.length) {
+el.hidden = false;
+el.textContent = "出た時間：" + r.stoolTimes.join("、");
+} else {
+el.hidden = true;
+el.textContent = "";
+}
+}
+function renderHerbTime() {
+var r = dayRec(selectedDay);
+var el = $("herbTime");
+if (r.herb === "飲んだ" && r.herbTime) {
+el.hidden = false;
+el.textContent = "飲んだ時間：" + r.herbTime;
+} else {
+el.hidden = true;
+el.textContent = "";
+}
+}
+function refreshSegs() {
+var r = dayRec(selectedDay);
+var groups = document.querySelectorAll(".seg-btns");
+for (var g = 0; g < groups.length; g++) {
+var field = groups[g].getAttribute("data-field");
+var btns = groups[g].querySelectorAll("button");
+for (var b = 0; b < btns.length; b++) {
+var on = btns[b].getAttribute("data-value") === r[field];
+btns[b].classList.toggle("active", on);
+btns[b].setAttribute("aria-pressed", on? "true": "false");
+var extra = btns[b].getAttribute("data-class");
+if (extra) btns[b].classList.toggle(extra, on);
+}
+}
+}
+function renderForm() {
+var p = periodOf(selectedDay);
+var pill = $("dayPill");
+pill.textContent = p.name;
+pill.className = "pill " + p.key;
+$("dayTitle").textContent = selectedDay + "日目（" + p.name + p.n + "日目）";
+var d = dateOfDay(selectedDay);
+var ti = todayIndex();
+$("dayDate").textContent = d? fmtDate(d) + (ti === selectedDay? " ・ 今日": ""): "開始日を設定すると日付が入ります";
+$("recHighlight").hidden = selectedDay !== 8;
+
+var r = dayRec(selectedDay);
+$("weight").value = r.weight;
+$("stoolCount").textContent = r.stool;
+$("stoolMinus").disabled = r.stool <= 0;
+$("memo").value = r.memo;
+var diff = diffText(selectedDay);
+var badge = $("weightDiff");
+if (diff && weightNum(selectedDay)!== null) {
+badge.hidden = false;
+badge.textContent = diff;
+} else if (selectedDay === 1 && weightNum(1)!== null) {
+badge.hidden = false;
+badge.textContent = "初日の体重（基準）";
+} else {
+badge.hidden = true;
+}
+refreshSegs();
+/* ハーブの入力はファスティング3〜5日目だけ。それ以外は注記を出す（過去に記録がある日は入力欄も残す） */
+var herbOn = isHerbDay(selectedDay) || r.herb !== "";
+$("herbSegs").style.display = herbOn? "": "none";
+$("herbNote").style.display = herbOn? "none": "";
+renderStoolTimes();
+renderHerbTime();
+}
+
+/* ---------- グラフ ---------- */
+function renderGraph() {
+var pts = [];
+for (var i = 1; i <= 10; i++) {
+var w = weightNum(i);
+if (w!== null) pts.push({ day: i, w: w});
+}
+var svg = $("graphSvg"), empty = $("graphEmpty"), summary = $("graphSummary");
+if (pts.length === 0) {
+svg.hidden = true; empty.hidden = false; summary.textContent = "";
+return;
+}
+empty.hidden = true; svg.hidden = false;
+var W = 640, H = 250, L = 56, R = 24, T = 26, B = 40;
+var iw = W - L - R, ih = H - T - B;
+var min = pts[0].w, max = pts[0].w;
+pts.forEach(function (p) { if (p.w < min) min = p.w; if (p.w > max) max = p.w;});
+min = Math.floor((min - 0.4) * 2) / 2;
+max = Math.ceil((max + 0.4) * 2) / 2;
+if (max - min < 1) { max = min + 1;}
+function x(day) { return L + iw * (day - 1) / 9;}
+function y(w) { return T + ih * (max - w) / (max - min);}
+var s = "";
+// 横グリッド（最小・中間・最大）
+[min, (min + max) / 2, max].forEach(function (v) {
+s += '<line x1="' + L + '" y1="' + y(v) + '" x2="' + (W - R) + '" y2="' + y(v) + '" stroke="var(--line)" stroke-width="1"/>';
+s += '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="12" fill="var(--muted)">' + v.toFixed(1) + '</text>';
+});
+// 折れ線
+if (pts.length > 1) {
+var path = pts.map(function (p, idx) { return (idx === 0? "M": "L") + x(p.day).toFixed(1) + " " + y(p.w).toFixed(1);}).join(" ");
+s += '<path d="' + path + '" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+}
+pts.forEach(function (p) {
+s += '<circle cx="' + x(p.day) + '" cy="' + y(p.w) + '" r="6" fill="var(--surface)" stroke="var(--teal)" stroke-width="3"/>';
+s += '<text x="' + x(p.day) + '" y="' + (y(p.w) - 13) + '" text-anchor="middle" font-size="13" font-weight="bold" fill="var(--ink)">' + p.w.toFixed(1) + '</text>';
+s += '<text x="' + x(p.day) + '" y="' + (H - 14) + '" text-anchor="middle" font-size="12" fill="var(--muted)">' + p.day + '日目</text>';
+});
+svg.innerHTML = s;
+var first = pts[0], last = pts[pts.length - 1];
+if (pts.length > 1 && last.day!== first.day) {
+var d = Math.round((last.w - first.w) * 10) / 10;
+var sign = d < 0? "−": (d > 0? "＋": "±");
+summary.textContent = first.day + "日目 " + first.w.toFixed(1) + "kg → " + last.day + "日目 " + last.w.toFixed(1) + "kg（" + sign + Math.abs(d).toFixed(1) + "kg）";
+} else {
+summary.textContent = first.day + "日目 " + first.w.toFixed(1) + "kg を記録しました。";
+}
+}
+
+/* ---------- 報告文 ---------- */
+function valOr(v) { return v? v: "未記入";}
+function reportFor(day) {
+var r = dayRec(day), p = periodOf(day), d = dateOfDay(day);
+var lines = [];
+lines.push("【ファスティング記録 " + roundNo() + "回目】");
+if (curRound().name) lines.push("お名前：" + curRound().name);
+lines.push((d? fmtDate(d) + " ": "") + day + "日目（" + p.name + p.n + "日目）");
+var w = weightNum(day);
+if (w!== null) {
+var dt = diffText(day);
+lines.push("体重：" + w.toFixed(1) + "kg" + (dt && day!== 1? "（" + dt + "）": ""));
+} else {
+lines.push("体重：未記入");
+}
+var stoolLine = "便：" + r.stool + "回";
+if (r.stoolTimes && r.stoolTimes.length) stoolLine += "（" + r.stoolTimes.join("、") + "）";
+lines.push(stoolLine);
+lines.push("体調：" + valOr(r.condition));
+if (isHerbDay(day)) {
+lines.push("ハーブ：" + (r.herb? herbText(r): "未記入"));
+} else if (r.herb) {
+lines.push("ハーブ：" + herbText(r));
+}
+if (r.memo.trim()) lines.push("メモ：" + r.memo.trim());
+return lines.join("\n");
+}
+function reportAll() {
+var lines = ["【ファスティング " + roundNo() + "回目 10日間のまとめ】"];
+if (curRound().name) lines.push("お名前：" + curRound().name);
+if (curRound().startDate) {
+var s = dateOfDay(1), e = dateOfDay(10);
+lines.push("期間：" + fmtDate(s) + " 〜 " + fmtDate(e));
+}
+var any = false;
+for (var i = 1; i <= 10; i++) {
+if (!hasRecord(i)) continue;
+any = true;
+var r = dayRec(i), p = periodOf(i), w = weightNum(i);
+var parts = [];
+if (w!== null) parts.push("体重 " + w.toFixed(1) + "kg");
+var stoolPart = "便 " + r.stool + "回";
+if (r.stoolTimes && r.stoolTimes.length) stoolPart += "（" + r.stoolTimes.join("、") + "）";
+parts.push(stoolPart);
+if (r.condition) parts.push("体調 " + r.condition);
+if (r.herb) parts.push("ハーブ " + herbText(r));
+lines.push(i + "日目（" + p.name + p.n + "日目）：" + parts.join("・"));
+if (r.memo.trim()) lines.push("　メモ：" + r.memo.trim());
+}
+if (!any) lines.push("まだ記録がありません。");
+var d1 = weightNum(1), dLast = null, lastDay = 0;
+for (var j = 10; j >= 1; j--) { if (weightNum(j)!== null) { dLast = weightNum(j); lastDay = j; break;}}
+if (d1!== null && dLast!== null && lastDay!== 1) {
+var df = Math.round((dLast - d1) * 10) / 10;
+var sign = df < 0? "−": (df > 0? "＋": "±");
+lines.push("体重の変化：初日 " + d1.toFixed(1) + "kg → " + lastDay + "日目 " + dLast.toFixed(1) + "kg（" + sign + Math.abs(df).toFixed(1) + "kg）");
+}
+return lines.join("\n");
+}
+function renderReport() {
+$("reportBox").textContent = reportFor(selectedDay);
+}
+
+/* ---------- 一覧 ---------- */
+function renderList() {
+var html = "";
+for (var i = 1; i <= 10; i++) {
+var p = periodOf(i), d = dateOfDay(i), r = dayRec(i), w = weightNum(i);
+var bits = [];
+if (w!== null) bits.push("体重 " + w.toFixed(1) + "kg");
+if (hasRecord(i)) {
+var stoolBit = "便 " + r.stool + "回";
+if (r.stoolTimes && r.stoolTimes.length) stoolBit += "（" + r.stoolTimes.join("、") + "）";
+bits.push(stoolBit);
+if (r.condition) bits.push("体調 " + r.condition);
+if (r.herb) bits.push("ハーブ " + herbText(r));
+}
+html += '<button type="button" data-day="' + i + '"' + (i === selectedDay? ' class="selected"': "") + '>' +
+'<span class="r1">' + i + '日目（' + p.name + p.n + '日目）' + (d? ' ・ ' + fmtDate(d): '') + '</span>' +
+'<span class="r2">' + (hasRecord(i)? bits.join(" ・ "): "未入力") + '</span>' +
+'</button>';
+}
+$("dayList").innerHTML = html;
+var btns = $("dayList").querySelectorAll("button");
+for (var j = 0; j < btns.length; j++) {
+btns[j].addEventListener("click", function () {
+selectDay(Number(this.getAttribute("data-day")));
+document.getElementById("formH").scrollIntoView({ behavior: "smooth", block: "start"});
+});
+}
+}
+
+/* ---------- 回（コース）管理 ---------- */
+function roundPeriodText(r) {
+var start = parseDate(r.startDate);
+if (!start) return "開始日は未設定です";
+var end = new Date(start.getTime());
+end.setDate(end.getDate() + 9);
+return fmtDate(start) + " 〜 " + fmtDate(end);
+}
+function roundWeightText(r) {
+function w(day) {
+var v = parseFloat(r.days[day].weight);
+return isNaN(v)? null: v;
+}
+var first = null, last = null, count = 0;
+for (var i = 1; i <= 10; i++) {
+if (w(i)!== null) { if (first === null) first = w(i); last = w(i); count++;}
+}
+if (first === null) return "体重はまだ記録がありません";
+if (count <= 1) return "体重 " + first.toFixed(1) + "kg を記録しています";
+var df = Math.round((last - first) * 10) / 10;
+var sign = df < 0? "−": (df > 0? "＋": "±");
+return "体重 " + first.toFixed(1) + "kg → " + last.toFixed(1) + "kg（" + sign + Math.abs(df).toFixed(1) + "kg）";
+}
+function roundHasData(r) {
+if (r.startDate) return true;
+for (var i = 1; i <= 10; i++) {
+var d = r.days[i];
+if (d.weight!== "" || d.stool > 0 || d.condition || d.herb || d.memo.trim()!== "") return true;
+}
+return false;
+}
+function renderRounds() {
+$("roundPill").textContent = roundNo() + "回目";
+var isLatest = state.current === state.rounds.length - 1;
+$("viewingNote").hidden = isLatest;
+$("backLatestBtn").hidden = isLatest;
+if (!resetArmed) $("resetBtn").textContent = "この回（" + roundNo() + "回目）の記録を消す";
+var html = "";
+for (var i = 0; i < state.rounds.length; i++) {
+var r = state.rounds[i];
+var viewing = i === state.current;
+var latest = i === state.rounds.length - 1;
+html += '<div class="round-item' + (viewing? " viewing": "") + '">' +
+'<div class="rt">' + (i + 1) + '回目' +
+(viewing? '<span class="round-badge">見ている回</span>': "") +
+(latest && !viewing? '<span class="round-badge latest">最新の回</span>': "") +
+'</div>' +
+'<div class="rm">' + roundPeriodText(r) + '</div>' +
+'<div class="rm">' + roundWeightText(r) + '</div>' +
+'<div class="round-actions">' +
+'<button type="button" class="view-btn" data-view="' + i + '"' + (viewing? " disabled": "") + '>' + (viewing? "表示中": "この回を見る") + '</button>' +
+'<button type="button" class="del-btn" data-del="' + i + '">' + (delArmIdx === i? "本当に消しますか？ もう一度押すと消えます": "この回を消す") + '</button>' +
+'</div></div>';
+}
+$("roundsList").innerHTML = html;
+var vBtns = $("roundsList").querySelectorAll("[data-view]");
+for (var v = 0; v < vBtns.length; v++) {
+vBtns[v].addEventListener("click", function () {
+switchRound(Number(this.getAttribute("data-view")));
+document.getElementById("setupH").scrollIntoView({ behavior: "smooth", block: "start"});
+});
+}
+var dBtns = $("roundsList").querySelectorAll("[data-del]");
+for (var d2 = 0; d2 < dBtns.length; d2++) {
+dBtns[d2].addEventListener("click", function () {
+armDeleteRound(this, Number(this.getAttribute("data-del")));
+});
+}
+}
+function switchRound(idx) {
+if (idx < 0 || idx >= state.rounds.length) return;
+state.current = idx;
+selectedDay = 1;
+var ti = todayIndex();
+if (ti!== null && ti >= 1 && ti <= 10) selectedDay = ti;
+save(false);
+syncSetupInputs();
+renderAll();
+}
+function syncSetupInputs() {
+$("startDate").value = curRound().startDate;
+$("userName").value = curRound().name;
+}
+var delArmIdx = null, delArmTimer = null;
+function armDeleteRound(btn, idx) {
+if (delArmIdx!== idx) {
+delArmIdx = idx;
+btn.textContent = "本当に消しますか？ もう一度押すと消えます";
+clearTimeout(delArmTimer);
+delArmTimer = setTimeout(function () { delArmIdx = null; renderRounds();}, 5000);
+return;
+}
+clearTimeout(delArmTimer);
+delArmIdx = null;
+deleteRound(idx);
+}
+function deleteRound(idx) {
+if (state.rounds.length <= 1) {
+state.rounds[0] = emptyRound();
+state.current = 0;
+} else {
+state.rounds.splice(idx, 1);
+if (state.current > idx) state.current -= 1;
+else if (state.current >= state.rounds.length) state.current = state.rounds.length - 1;
+}
+selectedDay = 1;
+save(false);
+syncSetupInputs();
+$("savedMsg").textContent = "";
+renderAll();
+}
+
+function renderAll() {
+renderBanner();
+renderDayGrid();
+renderForm();
+renderGraph();
+renderReport();
+renderList();
+renderRounds();
+}
+function refreshDerived() {
+renderBanner();
+renderDayGrid();
+renderGraph();
+renderReport();
+renderList();
+// フォーム内の体重差分バッジだけ更新（入力欄は触らない）
+var diff = diffText(selectedDay);
+var badge = $("weightDiff");
+if (diff && weightNum(selectedDay)!== null) {
+badge.hidden = false; badge.textContent = diff;
+} else if (selectedDay === 1 && weightNum(1)!== null) {
+badge.hidden = false; badge.textContent = "初日の体重（基準）";
+} else {
+badge.hidden = true;
+}
+$("stoolCount").textContent = dayRec(selectedDay).stool;
+$("stoolMinus").disabled = dayRec(selectedDay).stool <= 0;
+renderStoolTimes();
+}
+function selectDay(day) {
+selectedDay = Math.min(10, Math.max(1, day));
+renderAll();
+}
+
+/* ---------- イベント ---------- */
+syncSetupInputs();
+$("startDate").addEventListener("change", function () {
+curRound().startDate = this.value;
+save(true);
+var ti = todayIndex();
+if (ti!== null && ti >= 1 && ti <= 10) selectedDay = ti;
+renderAll();
+});
+$("userName").addEventListener("input", function () {
+curRound().name = this.value;
+save(false);
+renderReport();
+});
+$("weight").addEventListener("input", function () {
+dayRec(selectedDay).weight = this.value;
+save(true);
+refreshDerived();
+});
+$("memo").addEventListener("input", function () {
+dayRec(selectedDay).memo = this.value;
+save(true);
+renderDayGrid(); renderReport(); renderList();
+});
+$("stoolPlus").addEventListener("click", function () {
+var r = dayRec(selectedDay);
+if (!Array.isArray(r.stoolTimes)) r.stoolTimes = [];
+if (r.stool < 20) {
+r.stool += 1;
+r.stoolTimes.push(nowTimeStr());
+}
+save(true); refreshDerived();
+});
+$("stoolMinus").addEventListener("click", function () {
+var r = dayRec(selectedDay);
+r.stool = Math.max(0, r.stool - 1);
+if (Array.isArray(r.stoolTimes) && r.stoolTimes.length > r.stool) r.stoolTimes.pop();
+save(true); refreshDerived();
+});
+var segGroups = document.querySelectorAll(".seg-btns");
+for (var g = 0; g < segGroups.length; g++) {
+(function (group) {
+var field = group.getAttribute("data-field");
+var btns = group.querySelectorAll("button");
+for (var b = 0; b < btns.length; b++) {
+btns[b].addEventListener("click", function () {
+var val = this.getAttribute("data-value");
+var r = dayRec(selectedDay);
+r[field] = val;
+if (field === "herb") {
+if (val === "飲んだ") { if (!r.herbTime) r.herbTime = nowTimeStr();}
+else { r.herbTime = "";}
+}
+save(true);
+refreshSegs();
+renderHerbTime();
+renderDayGrid(); renderReport(); renderList();
+});
+}
+})(segGroups[g]);
+}
+$("prevDay").addEventListener("click", function () { selectDay(selectedDay - 1);});
+$("nextDay").addEventListener("click", function () { selectDay(selectedDay + 1);});
+
+function copyText(text, doneMsg) {
+function done() {
+$("copyMsg").textContent = doneMsg;
+setTimeout(function () { $("copyMsg").textContent = "";}, 3500);
+}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(done, function () { fallback();});
+} else { fallback();}
+function fallback() {
+var ta = document.createElement("textarea");
+ta.value = text;
+ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta);
+ta.select();
+try { document.execCommand("copy"); done();}
+catch (e) { $("copyMsg").textContent = "コピーできませんでした。報告文を長押ししてコピーしてください。";}
+document.body.removeChild(ta);
+}
+}
+$("copyDay").addEventListener("click", function () {
+copyText(reportFor(selectedDay), "✓ コピーしました。公式LINEに貼って送ってください");
+});
+$("copyAll").addEventListener("click", function () {
+copyText(reportAll(), "✓ " + roundNo() + "回目の10日分のまとめをコピーしました");
+});
+
+var newArmed = false, newTimer = null;
+$("startNewBtn").addEventListener("click", function () {
+if (!newArmed) {
+newArmed = true;
+this.textContent = "もう一度押すと、" + (state.rounds.length + 1) + "回目が新しく始まります";
+newTimer = setTimeout(function () {
+newArmed = false;
+$("startNewBtn").textContent = "この回を保存して、新しいファスティングを始める";
+}, 6000);
+return;
+}
+clearTimeout(newTimer);
+newArmed = false;
+this.textContent = "この回を保存して、新しいファスティングを始める";
+state.rounds.push(emptyRound(curRound().name));
+state.current = state.rounds.length - 1;
+selectedDay = 1;
+save(false);
+syncSetupInputs();
+$("savedMsg").textContent = "";
+renderAll();
+$("roundMsg").textContent = "✓ " + roundNo() + "回目が始まりました。開始日を設定してください";
+setTimeout(function () { $("roundMsg").textContent = "";}, 4000);
+document.getElementById("setupH").scrollIntoView({ behavior: "smooth", block: "start"});
+});
+$("backLatestBtn").addEventListener("click", function () {
+switchRound(state.rounds.length - 1);
+document.getElementById("setupH").scrollIntoView({ behavior: "smooth", block: "start"});
+});
+
+var resetArmed = false, resetTimer = null;
+$("resetBtn").addEventListener("click", function () {
+if (!resetArmed) {
+resetArmed = true;
+var n = roundNo();
+this.textContent = "本当に消しますか？ もう一度押すと" + n + "回目だけ消えます";
+resetTimer = setTimeout(function () {
+resetArmed = false;
+renderRounds();
+}, 5000);
+return;
+}
+clearTimeout(resetTimer);
+resetArmed = false;
+deleteRound(state.current);
+});
+
+/* ---------- テーマカラー ---------- */
+var THEME_KEY = "fasting-theme-v1";
+var THEMES = ["midori", "sora", "sakura", "mikan", "kiiro"];
+function currentTheme() {
+var t = document.documentElement.getAttribute("data-theme") || "midori";
+return THEMES.indexOf(t) >= 0? t: "midori";
+}
+function renderThemePicker() {
+var cur = currentTheme();
+var btns = $("themeGrid").querySelectorAll("button");
+for (var i = 0; i < btns.length; i++) {
+var on = btns[i].getAttribute("data-theme-value") === cur;
+btns[i].classList.toggle("selected", on);
+btns[i].setAttribute("aria-pressed", on? "true": "false");
+btns[i].querySelector(".check").textContent = on? "✓ 選択中": "";
+}
+}
+function applyTheme(name) {
+if (THEMES.indexOf(name) < 0) name = "midori";
+if (name === "midori") document.documentElement.removeAttribute("data-theme");
+else document.documentElement.setAttribute("data-theme", name);
+try { window.localStorage.setItem(THEME_KEY, name);} catch (e) {}
+renderThemePicker();
+/* グラフの線の色はCSS変数で描かれているので、テーマに合わせて描き直す */
+renderGraph();
+}
+(function initThemePicker() {
+var btns = $("themeGrid").querySelectorAll("button");
+for (var i = 0; i < btns.length; i++) {
+btns[i].addEventListener("click", function () {
+applyTheme(this.getAttribute("data-theme-value"));
+});
+}
+renderThemePicker();
+})();
+
+/* ---------- 初期表示 ---------- */
+var initTi = todayIndex();
+if (initTi!== null && initTi >= 1 && initTi <= 10) selectedDay = initTi;
+renderAll();
+})();
+</script>
+<script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("sw.js").catch(function () {});
+        });
+      }
+    </script>
+  </body>
+</html>
