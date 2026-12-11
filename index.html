@@ -295,7 +295,7 @@
       .saved-msg { font-size: 14px; color: var(--teal-deep); font-weight: 700; min-height: 22px; margin: 10px 0 0; text-align: right; }
       /* グラフ */
       .graph-wrap { width: 100%; }
-      .graph-wrap svg { width: 100%; height: auto; display: block; }
+      .graph-wrap svg { width: 100%; height: auto; aspect-ratio: 640 / 250; display: block; }
       .graph-empty { color: var(--muted); text-align: center; padding: 18px 0 8px; margin: 0; }
       /* 報告 */
       .report-box {
@@ -558,7 +558,7 @@
         <h2 id="graphH">体重の変化</h2>
         <div class="graph-wrap" id="graphWrap">
           <p class="graph-empty" id="graphEmpty">体重を入力すると、ここにグラフが表示されます。</p>
-          <svg id="graphSvg" viewBox="0 0 640 250" role="img" aria-label="体重の変化グラフ" hidden></svg>
+          <svg id="graphSvg" viewBox="0 0 640 250" width="640" height="250" role="img" aria-label="体重の変化グラフ" hidden></svg>
         </div>
         <p class="f-note" id="graphSummary"></p>
       </section>
