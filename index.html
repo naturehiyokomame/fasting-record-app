@@ -202,6 +202,13 @@
         min-height: 54px;
       }
       textarea { min-height: 88px; resize: vertical; font-size: 17px; }
+      /* iPhoneでは日付欄が本来の見た目のままだと枠より広く描画されて右にはみ出すため、
+         見た目をリセットして幅100%に収める */
+      input[type="date"] {
+        -webkit-appearance: none;
+        appearance: none;
+        display: block;
+      }
       input:focus, textarea:focus, button:focus-visible, a:focus-visible {
         outline: 3px solid var(--teal); outline-offset: 2px;
       }
