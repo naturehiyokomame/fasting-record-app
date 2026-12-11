@@ -429,7 +429,7 @@
     <div class="wrap">
       <header>
         <h1><span class="u">ファスティング記録</span></h1>
-        <p class="lead">腸もみファスティング 10日間の記録です。1日分ずつ、わかる範囲で大丈夫です。入力すると下に「かめーちゃへの報告文」が自動でできます。かめーちゃへの報告は必須ではありませんので、ご自身の記録としてだけでもお使いいただけます。</p>
+        <p class="lead">腸もみファスティング 10日間の記録です。1日分ずつ、わかる範囲で大丈夫です。入力すると下に「<span class="pv-name">かめーちゃ</span>への報告文」が自動でできます。<span class="pv-name">かめーちゃ</span>への報告は必須ではありませんので、ご自身の記録としてだけでもお使いいただけます。</p>
       </header>
 
       <!-- 今日バナー -->
@@ -558,11 +558,11 @@
 
       <!-- 報告 -->
       <section class="card" aria-labelledby="reportH">
-        <h2 id="reportH">かめーちゃへの報告</h2>
-        <p class="f-note" style="margin:0 0 12px;">入力した内容から報告文が自動でできています。送りたいときは、コピーして公式LINEに貼って送ってください。<strong>かめーちゃへの報告は必須ではありません。</strong>記録だけでも大丈夫です。</p>
+        <h2 id="reportH"><span class="pv-name">かめーちゃ</span>への報告</h2>
+        <p class="f-note" style="margin:0 0 12px;">入力した内容から報告文が自動でできています。送りたいときは、コピーして<span class="pv-with-line">公式LINEに貼って</span><span class="pv-no-line" hidden><span class="pv-name">かめーちゃ</span>に</span>送ってください。<strong><span class="pv-name">かめーちゃ</span>への報告は必須ではありません。</strong>記録だけでも大丈夫です。</p>
         <p class="report-box" id="reportBox"></p>
         <button type="button" class="btn btn-primary" id="copyDay">この日の報告をコピーする</button>
-        <a class="btn btn-line" href="https://lin.ee/YG3E5e5" target="_blank" rel="noopener">公式LINEを開く</a>
+        <a class="btn btn-line" id="lineBtn" href="https://lin.ee/YG3E5e5" target="_blank" rel="noopener">公式LINEを開く</a>
         <button type="button" class="btn btn-ghost" id="copyAll">10日分のまとめをコピーする</button>
         <p class="copy-msg" id="copyMsg" aria-live="polite"></p>
       </section>
@@ -576,7 +576,7 @@
       <!-- 回（コース）の管理 -->
       <section class="card" aria-labelledby="roundsH">
         <h2 id="roundsH">これまでの回</h2>
-        <p class="f-note" style="margin:0 0 14px;">終わった回はここに残ります。タップすると、その回の記録（期間・体重の変化・10日分のまとめ）を見返せます。まとめは上の「かめーちゃへの報告」からコピーできます。</p>
+        <p class="f-note" style="margin:0 0 14px;">終わった回はここに残ります。タップすると、その回の記録（期間・体重の変化・10日分のまとめ）を見返せます。まとめは上の「<span class="pv-name">かめーちゃ</span>への報告」からコピーできます。</p>
         <div class="round-list" id="roundsList"></div>
         <button type="button" class="btn btn-primary" id="startNewBtn">この回を保存して、新しいファスティングを始める</button>
         <p class="copy-msg" id="roundMsg" aria-live="polite"></p>
@@ -607,7 +607,7 @@
       </section>
 
       <section class="card">
-        <p class="care-note"><strong>体調がつらいときは、無理をしないでください。</strong><br />強い不調を感じたら、公式LINEでかめーちゃへご相談ください。</p>
+        <p class="care-note"><strong>体調がつらいときは、無理をしないでください。</strong><br />強い不調を感じたら、<span class="pv-with-line">公式LINEで</span><span class="pv-name">かめーちゃ</span>へご相談ください。</p>
       </section>
 
       <div class="danger-zone">
@@ -615,6 +615,47 @@
         <p class="small-note">記録はこのスマホの中だけに保存されます。ブラウザのデータを消すと記録も消えますのでご注意ください。</p>
       </div>
     </div>
+<script>
+window.PV = (function () {
+  var DEF = { name: "かめーちゃ", line: "https://lin.ee/YG3E5e5" };
+  var KEY = "fasting-provider-v1";
+  var pv = null;
+  try {
+    var q = new URLSearchParams(window.location.search);
+    var qn = q.get("name");
+    if (qn) {
+      pv = { name: qn.slice(0, 30), line: q.get("line") || "" };
+      window.localStorage.setItem(KEY, JSON.stringify(pv));
+    } else {
+      var saved = window.localStorage.getItem(KEY);
+      if (saved) pv = JSON.parse(saved);
+    }
+  } catch (e) {}
+  if (!pv || !pv.name) pv = DEF;
+  function apply() {
+    var names = document.querySelectorAll(".pv-name");
+    for (var i = 0; i < names.length; i++) names[i].textContent = pv.name;
+    var wl = document.querySelectorAll(".pv-with-line");
+    var nl = document.querySelectorAll(".pv-no-line");
+    var j;
+    if (pv.line) {
+      for (j = 0; j < nl.length; j++) nl[j].hidden = true;
+      for (j = 0; j < wl.length; j++) wl[j].hidden = false;
+    } else {
+      for (j = 0; j < wl.length; j++) wl[j].hidden = true;
+      for (j = 0; j < nl.length; j++) nl[j].hidden = false;
+    }
+    var btn = document.getElementById("lineBtn");
+    if (btn) {
+      if (pv.line) { btn.setAttribute("href", pv.line); btn.style.display = ""; }
+      else { btn.style.display = "none"; }
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply);
+  else apply();
+  return pv;
+})();
+</script>
 <script>
 (function () {
 "use strict";
@@ -1256,7 +1297,7 @@ document.body.removeChild(ta);
 }
 }
 $("copyDay").addEventListener("click", function () {
-copyText(reportFor(selectedDay), "✓ コピーしました。公式LINEに貼って送ってください");
+copyText(reportFor(selectedDay), window.PV && window.PV.line ? "✓ コピーしました。公式LINEに貼って送ってください" : "✓ コピーしました。" + (window.PV ? window.PV.name : "かめーちゃ") + "に送ってください");
 });
 $("copyAll").addEventListener("click", function () {
 copyText(reportAll(), "✓ " + roundNo() + "回目の10日分のまとめをコピーしました");
