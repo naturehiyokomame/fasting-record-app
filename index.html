@@ -1281,6 +1281,7 @@ save(true);
 var ti = todayIndex();
 if (ti!== null && ti >= 1 && ti <= 10) selectedDay = ti;
 renderAll();
+checkCelebrate();
 });
 $("userName").addEventListener("input", function () {
 curRound().name = this.value;
@@ -1462,6 +1463,9 @@ save(false);
 }
 $("celebrateClose").addEventListener("click", closeCelebrate);
 $("celebrateOverlay").addEventListener("click", function (e) { if (e.target === this) closeCelebrate(); });
+if (document.addEventListener) document.addEventListener("visibilitychange", function () {
+if (!document.hidden) { renderAll(); checkCelebrate(); }
+});
 
 /* ---------- 初期表示 ---------- */
 var initTi = todayIndex();
