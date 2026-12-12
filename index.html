@@ -316,6 +316,14 @@
         padding: 14px 16px; text-align: center; text-decoration: none;
       }
       .btn-primary { background: var(--teal); color: var(--accent-ink); }
+      .overlay { position: fixed; inset: 0; background: rgba(20, 32, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+      .overlay[hidden] { display: none; }
+      .overlay-card { background: var(--surface); color: var(--ink); border-radius: 20px; padding: 28px 24px 24px; max-width: 340px; width: 100%; text-align: center; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25); animation: pop-in 0.35s ease; }
+      @keyframes pop-in { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+      .celebrate-icon { font-size: 44px; margin: 0 0 8px; }
+      .overlay-card h2 { font-size: 22px; margin: 0 0 12px; line-height: 1.5; }
+      .celebrate-text { margin: 0 0 20px; line-height: 1.8; }
+      .overlay-card .btn { width: 100%; }
       .btn-line { background: var(--line-green); color: #fff; margin-top: 10px; }
       .btn-ghost {
         background: var(--surface); color: var(--ink);
@@ -622,6 +630,14 @@
         <p class="small-note">記録はこのスマホの中だけに保存されます。ブラウザのデータを消すと記録も消えますのでご注意ください。</p>
       </div>
     </div>
+<div class="overlay" id="celebrateOverlay" hidden>
+      <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="celebrateTitle">
+        <p class="celebrate-icon" aria-hidden="true">🌿</p>
+        <h2 id="celebrateTitle">5日間のファスティング<br />おつかれさまでした</h2>
+        <p class="celebrate-text">ここまでよくがんばったね。<br />今日からは回復食。いまは赤ちゃんの腸になってるから、一回に食べる量は控えめにね。</p>
+        <button type="button" class="btn btn-primary" id="celebrateClose">ありがとう</button>
+      </div>
+    </div>
 <script>
 window.PV = (function () {
   var DEF = { name: "かめーちゃ", line: "https://lin.ee/YG3E5e5" };
@@ -679,13 +695,14 @@ return { weight: "", stool: 0, stoolTimes: [], condition: "", herb: "", herbTime
 function emptyRound(name) {
 var days = {};
 for (var i = 1; i <= 10; i++) days[i] = emptyDay();
-return { startDate: "", name: name || "", days: days};
+return { startDate: "", name: name || "", days: days, celebrated: false};
 }
 function sanitizeRound(src) {
 var r = emptyRound();
 if (!src || typeof src!== "object") return r;
 r.startDate = src.startDate || "";
 r.name = src.name || "";
+r.celebrated = !!src.celebrated;
 if (src.days) {
 for (var i = 1; i <= 10; i++) {
 if (src.days[i]) {
@@ -1430,10 +1447,27 @@ applyTheme(this.getAttribute("data-theme-value"));
 renderThemePicker();
 })();
 
+/* ---------- 5日間おつかれさまポップアップ ---------- */
+function checkCelebrate() {
+var ti = todayIndex();
+var r = curRound();
+if (!r.startDate || r.celebrated || ti === null) return;
+if (ti > 10) { r.celebrated = true; save(false); return; }
+if (ti >= 8) { $("celebrateOverlay").hidden = false; }
+}
+function closeCelebrate() {
+$("celebrateOverlay").hidden = true;
+curRound().celebrated = true;
+save(false);
+}
+$("celebrateClose").addEventListener("click", closeCelebrate);
+$("celebrateOverlay").addEventListener("click", function (e) { if (e.target === this) closeCelebrate(); });
+
 /* ---------- 初期表示 ---------- */
 var initTi = todayIndex();
 if (initTi!== null && initTi >= 1 && initTi <= 10) selectedDay = initTi;
 renderAll();
+checkCelebrate();
 })();
 </script>
 <script>
